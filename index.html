@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuroscoop - Estudo de Foresight sobre o cooperativismo em Goiás</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #042f2e;
+            background-image: linear-gradient(180deg, #042f2e 0%, #021a19 100%);
+        }
+        .gradient-text {
+            background-image: linear-gradient(to right, #2dd4bf, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .glass-card {
+            background: rgba(15, 47, 46, 0.3);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .insight-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .action-item {
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .action-item:hover {
+            background-color: rgba(255,255,255,0.05);
+        }
+        .result-item {
+            color: #94a3b8; /* slate-400 */
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        .result-item strong {
+            transition: color 0.3s ease;
+        }
+        .result-item.highlight {
+            color: #ffffff; /* white */
+            transform: scale(1.02);
+        }
+        .result-item.highlight strong {
+            color: #2dd4bf; /* teal-400 */
+        }
+        .tab-button {
+            position: relative;
+            transition: color 0.3s ease;
+            padding: 0.5rem 1rem;
+        }
+        .tab-button.active {
+            color: #2dd4bf;
+        }
+        .tab-button::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(to right, #2dd4bf, #38bdf8);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        .tab-button.active::after {
+            transform: scaleX(1);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fieg-logo {
+            margin: 0 auto 1.5rem auto;
+            width: 120px;
+            height: auto;
+            background: rgba(15, 47, 46, 0.3);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .fieg-logo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+        }
+        .info-button-text {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background-color: rgba(45, 212, 191, 0.2);
+            color: #2dd4bf;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 1px solid rgba(45, 212, 191, 0.5);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .info-button-text:hover {
+            background-color: rgba(45, 212, 191, 0.4);
+            color: white;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div class="container mx-auto p-4 md:p-8 relative">
+
+        <div class="fieg-logo">
+            <img src="https://i.postimg.cc/Qx7vbCYY/SELO-FIEG-75-ANOS-NEGATIVA.png" alt="Selo FIEG 75 Anos" class="w-full h-auto">
+        </div>
+
+        <header class="text-center mb-16 fade-in-section">
+            <h1 class="text-5xl md:text-6xl font-extrabold flex items-center justify-center header-title">
+                <span class="gradient-text">Futuroscoop</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-slate-300 mt-3">Um mergulho estratégico no futuro do Cooperativismo em Goiás</p>
+        </header>
+        
+        <section id="grandes-numeros" class="mb-20 fade-in-section">
+            <h2 class="text-3xl font-bold text-center mb-10 text-white">Onde Estamos Agora: Goiás em Números</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card p-6 rounded-2xl relative">
+                    <h3 class="font-semibold text-teal-300">Faturamento Bruto</h3>
+                    <p class="text-3xl lg:text-4xl font-bold gradient-text mt-1">R$ 31,3 bi</p>
+                    <button onclick="toggleInsight(this.closest('.glass-card'))" class="info-button-text">Info</button>
+                    <div class="insight-content mt-4 text-left text-sm bg-black/20 p-4 rounded-lg">
+                        <p class="text-slate-200"><strong>O que isso significa?</strong> O faturamento do cooperativismo já equivale a 9,2% de todo o PIB de Goiás, mostrando a imensa relevância do setor para a economia do estado.</p>
+                        <p class="text-xs text-slate-400 mt-2">Fonte: Sistema OCB/GO, Panorama 2025</p>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl relative">
+                    <h3 class="font-semibold text-teal-300">Ativos Totais</h3>
+                    <p class="text-3xl lg:text-4xl font-bold gradient-text mt-1">R$ 70,7 bi</p>
+                    <button onclick="toggleInsight(this.closest('.glass-card'))" class="info-button-text">Info</button>
+                    <div class="insight-content mt-4 text-left text-sm bg-black/20 p-4 rounded-lg">
+                        <p class="text-slate-200"><strong>O que isso significa?</strong> O patrimônio gerido pelas cooperativas goianas soma o equivalente a 21% do PIB do estado. É uma base de capital robusta para financiar o crescimento futuro e investir em inovação.</p>
+                        <p class="text-xs text-slate-400 mt-2">Fonte: Sistema OCB/GO, Panorama 2025</p>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl relative">
+                    <h3 class="font-semibold text-teal-300">Cooperados</h3>
+                    <p class="text-3xl lg:text-4xl font-bold gradient-text mt-1">666 mil</p>
+                    <button onclick="toggleInsight(this.closest('.glass-card'))" class="info-button-text">Info</button>
+                     <div class="insight-content mt-4 text-left text-sm bg-black/20 p-4 rounded-lg">
+                        <p class="text-slate-200"><strong>O que isso significa?</strong> Quase 10% da população de Goiás já faz parte de uma cooperativa. É uma base social gigantesca com um enorme potencial de engajamento e impacto comunitário.</p>
+                        <p class="text-xs text-slate-400 mt-2">Fonte: Sistema OCB/GO, Panorama 2025</p>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl relative">
+                    <h3 class="font-semibold text-teal-300">Empregos Diretos</h3>
+                    <p class="text-3xl lg:text-4xl font-bold gradient-text mt-1">18.572</p>
+                    <button onclick="toggleInsight(this.closest('.glass-card'))" class="info-button-text">Info</button>
+                    <div class="insight-content mt-4 text-left text-sm bg-black/20 p-4 rounded-lg">
+                        <p class="text-slate-200"><strong>O que isso significa?</strong> Além de gerar renda para os cooperados, o sistema é um dos grandes empregadores formais do estado, contribuindo para a estabilidade social e o desenvolvimento das comunidades.</p>
+                        <p class="text-xs text-slate-400 mt-2">Fonte: Sistema OCB/GO, Panorama 2025</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cenarios-quantitativos" class="mb-20 fade-in-section">
+            <h2 class="text-3xl font-bold text-center mb-10 text-white">Cenários Quantitativos: Projeção de Cooperados (2025-2040)</h2>
+            <div class="glass-card p-6 rounded-2xl">
+                 <div class="h-96"><canvas id="projecaoCenariosChart"></canvas></div>
+                 <div class="text-xs text-slate-400 mt-4 text-center">
+                    <p><strong>Notas do método:</strong> As taxas de crescimento partem da base oficial de 2024 e são ordens de grandeza para planejamento. O cenário "Acelerado" (+7% a.a.) considera um ambiente de forte inovação. O "Realista" (+4,5% a.a.) acompanha o crescimento histórico do estado. O "Travado" (+1% a.a.) simula um ambiente de estagnação.</p>
+                 </div>
+            </div>
+        </section>
+        
+        <section id="protagonistas" class="mb-20 fade-in-section">
+            <h2 class="text-3xl font-bold text-center mb-10 text-white">Protagonistas da Transformação</h2>
+             <p class="text-center text-slate-300 -mt-6 mb-10 max-w-3xl mx-auto">Conheça as forças motrizes e as alianças estratégicas que já estão construindo o futuro do cooperativismo em Goiás.</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="space-y-6">
+                     <div class="glass-card p-6 rounded-2xl relative">
+                        <h3 class="font-semibold text-sky-300 text-lg">Gigante do Agro: COMIGO</h3>
+                        <p class="text-slate-200 mt-2 text-sm">Mais que uma cooperativa, a COMIGO é um ecossistema completo que vai da produção de grãos à indústria, com um faturamento que ultrapassa R$ 11 bilhões.</p>
+                        <button onclick="toggleInsight(this.closest('.glass-card'))" class="info-button-text">Info</button>
+                        <div class="insight-content mt-4 text-left text-sm bg-black/20 p-4 rounded-lg">
+                             <p class="text-slate-200"><strong>Qual o papel estratégico?</strong> A COMIGO funciona como um "laboratório vivo" para o setor. Inovações testadas e aprovadas em sua imensa estrutura, como IA e bioinsumos, podem ser depois adaptadas por cooperativas menores, diminuindo o risco e acelerando a modernização de todo o sistema.</p>
+                             <p class="text-xs text-slate-400 mt-2">Fonte: Relatório Anual COMIGO</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl relative">
+                        <h3 class="font-semibold text-sky-300 text-lg">Pilares do Crédito: Sicoob & Sicredi</h3>
+                        <p class="text-slate-200 mt-2 text-sm">Juntas, estas duas potências levam serviços financeiros a todas as partes do estado, sendo a base que sustenta a economia de muitas cidades do interior.</p>
+                        <button onclick="toggleInsight(this.closest('.glass-card'))" class="info-button-text">Info</button>
+                         <div class="insight-content mt-4 text-left text-sm bg-black/20 p-4 rounded-lg">
+                             <p class="text-slate-200"><strong>Qual o papel estratégico?</strong> A presença forte no interior posiciona Sicoob e Sicredi como os principais agentes da inclusão digital financeira em Goiás. Elas podem levar as novidades do Open Finance para muito além dos grandes centros urbanos.</p>
+                             <p class="text-xs text-slate-400 mt-2">Fonte: Relatórios anuais dos sistemas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl">
+                     <h3 class="font-semibold text-teal-300 text-lg mb-4">Ecossistema de Inovação: Ninguém Inova Sozinho</h3>
+                     <ul class="space-y-4">
+                         <li class="flex items-start">
+                             <div class="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center font-bold mr-4">1</div>
+                             <div>
+                                 <h4 class="font-semibold text-white">Tecnologia & Startups</h4>
+                                 <p class="text-sm text-slate-300">Cooperativas se unem a AgTechs (startups do agro) e FinTechs (startups financeiras) para trazer o que há de mais moderno para o campo e para o crédito.</p>
+                             </div>
+                         </li>
+                         <li class="flex items-start">
+                             <div class="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center font-bold mr-4">2</div>
+                             <div>
+                                 <h4 class="font-semibold text-white">Ciência & Academia</h4>
+                                 <p class="text-sm text-slate-300">A parceria com UFG, IF Goiano e Embrapa é a chave para criar soluções de ponta, como bioinsumos e plantas mais resistentes à seca do Cerrado.</p>
+                             </div>
+                         </li>
+                         <li class="flex items-start">
+                             <div class="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center font-bold mr-4">3</div>
+                             <div>
+                                 <h4 class="font-semibold text-white">Governo & Sistema OCB/GO</h4>
+                                 <p class="text-sm text-slate-300">O diálogo constante com o governo, liderado pela OCB/GO, garante leis de incentivo e programas de treinamento que preparam o setor para o futuro.</p>
+                             </div>
+                         </li>
+                     </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="alianca-futuro" class="mb-20 fade-in-section">
+            <h2 class="text-3xl font-bold text-center mb-10 text-white">Aliança para o Futuro: Conectando Cooperativismo e Indústria</h2>
+            <div id="alianca-tabs-container" class="glass-card p-6 rounded-2xl">
+                <div class="border-b border-white/10 mb-6">
+                    <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                        <button class="tab-button" data-tab="visao">Visão Estratégica</button>
+                        <button class="tab-button" data-tab="regional">Ação Regional</button>
+                    </nav>
+                </div>
+                <div id="alianca-tab-content-container">
+                    <div class="tab-content" data-tab="visao">
+                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div>
+                                <h3 class="font-semibold text-teal-300 text-lg mb-4">Ações Estratégicas (com FIEG/CIN)</h3>
+                                <div id="actions-container" class="space-y-2">
+                                    <div class="action-item p-4 rounded-lg" data-action="1"><div class="flex items-start"><svg class="w-6 h-6 mr-3 text-teal-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg><div><strong class="text-white">Cadeia de Valor Goiana:</strong> Criar contratos para que cooperativas forneçam matéria-prima diretamente para indústrias do estado.</div></div></div>
+                                    <div class="action-item p-4 rounded-lg" data-action="2"><div class="flex items-start"><svg class="w-6 h-6 mr-3 text-teal-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01"/></svg><div><strong class="text-white">Financiamento Verde:</strong> Desenvolver linhas de crédito conjuntas com juros reduzidos para indústrias que investirem em tecnologias limpas.</div></div></div>
+                                    <div class="action-item p-4 rounded-lg" data-action="3"><div class="flex items-start"><svg class="w-6 h-6 mr-3 text-teal-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg><div><strong class="text-white">Transição Energética:</strong> Formar consórcio de cooperativas de energia para abastecer polos industriais com energia solar mais barata.</div></div></div>
+                                    <div class="action-item p-4 rounded-lg" data-action="4"><div class="flex items-start"><svg class="w-6 h-6 mr-3 text-teal-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.24a2 2 0 00-1.846.957L4.16 18.2a2 2 0 00.957 2.654l2.387.477a6 6 0 003.86-.517l.318-.158a6 6 0 013.86-.517l2.387-.477a2 2 0 001.022-.547z"/></svg><div><strong class="text-white">Hub de Bioeconomia:</strong> Lançar um centro de P&D para transformar resíduos agrícolas em produtos de alto valor agregado.</div></div></div>
+                                    <div class="action-item p-4 rounded-lg" data-action="5"><div class="flex items-start"><svg class="w-6 h-6 mr-3 text-teal-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2h10a2 2 0 002-2v-1a2 2 0 012-2h1.945M12 3a2 2 0 012 2v2m-4 0V5a2 2 0 012-2m0 0V3m0 2s-1 1-4 1-4-1-4-1m8 0s1 1 4 1 4-1 4-1M3 21a2 2 0 002-2v-1a2 2 0 012-2h10a2 2 0 012 2v1a2 2 0 002 2h-1.945" /></svg><div><strong class="text-white">Passaporte para o Mundo:</strong> Unir a expertise do CIN/FIEG em Comércio Exterior com o potencial das cooperativas para simplificar a exportação.</div></div></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-sky-300 text-lg mb-4">Resultados de Sucesso</h3>
+                                <ul id="results-container" class="space-y-4">
+                                    <li id="result-1" class="result-item flex items-start"><svg class="w-6 h-6 mr-3 text-sky-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg><div><strong>Maior Competitividade:</strong> A indústria goiana ganha acesso a matéria-prima e energia mais baratas, enquanto as cooperativas garantem mercado.</div></li>
+                                    <li id="result-2" class="result-item flex items-start"><svg class="w-6 h-6 mr-3 text-sky-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg><div><strong>Agregação de Valor:</strong> Goiás passa a processar mais sua produção, gerando mais empregos qualificados e impostos no estado.</div></li>
+                                    <li id="result-3" class="result-item flex items-start"><svg class="w-6 h-6 mr-3 text-sky-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2h10a2 2 0 002-2v-1a2 2 0 012-2h1.945M7.737 11l-.26-2.953a2 2 0 011.989-2.226h4.066a2 2 0 011.989 2.226L16.263 11m-8.526 0l-1.42 7.087a2 2 0 001.989 2.226h8.922a2 2 0 001.989-2.226L16.263 11"/></svg><div><strong>Polo de Indústria Verde:</strong> A aliança posiciona o estado como líder na indústria de baixo carbono, atraindo investimentos de fundos ESG.</div></li>
+                                    <li id="result-4" class="result-item flex items-start"><svg class="w-6 h-6 mr-3 text-sky-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100 4m0-4a2 2 0 110 4m0-4v2m0 4v2m8-12a2 2 0 100 4m0-4a2 2 0 110 4m0 0v2m0 4v2m-8-12a2 2 0 100 4m0-4a2 2 0 110 4m0 0v2m0 4v2"/></svg><div><strong>Novos Mercados:</strong> O Hub de Bioeconomia cria uma nova vocação econômica, exportando não apenas grãos, mas inteligência e tecnologia.</div></li>
+                                    <li id="result-5" class="result-item flex items-start"><svg class="w-6 h-6 mr-3 text-sky-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8V4l8 8-8 8v-4H4V8h8z"/></svg><div><strong>Produtos Goianos em Gôndolas Globais:</strong> Acesso direto a mercados premium, com aumento da receita em moeda estrangeira e fortalecimento da marca "Cooperativismo de Goiás" no cenário internacional.</div></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-content" data-tab="regional">
+                        <div id="sistema-s-tabs-container">
+                            <div class="border-b border-white/10 mb-4">
+                                <nav class="-mb-px flex flex-wrap -mx-4">
+                                    <button class="tab-button" data-tab-s="sudoeste">Sudoeste Goiano</button>
+                                    <button class="tab-button" data-tab-s="anapolis">Anápolis</button>
+                                    <button class="tab-button" data-tab-s="catalao">Catalão/Sudeste</button>
+                                    <button class="tab-button" data-tab-s="goiania">Região Metropolitana</button>
+                                </nav>
+                            </div>
+                            <div id="sistema-s-tab-content-container">
+                                <div class="tab-content" data-tab-s="sudoeste">
+                                    <h3 class="font-bold text-xl text-teal-300 mb-2">Polo Agroindustrial</h3>
+                                    <p class="text-sm text-slate-300 mb-4">A vocação é transformar a produção de grãos e proteína animal em produtos de maior valor.</p>
+                                    <ul class="space-y-3">
+                                        <li><strong class="text-white">SENAI:</strong> Criar um "living lab" de Agroindústria 4.0 dentro de cooperativas âncora, capacitando em automação, robótica e manutenção preditiva para esmagadoras de soja e frigoríficos.</li>
+                                        <li><strong class="text-white">SESI:</strong> Usar tecnologia, como sensores em uniformes (wearables), para monitorar a saúde e prevenir acidentes de trabalho, aumentando a segurança e o bem-estar dos colaboradores.</li>
+                                        <li><strong class="text-white">IEL & SEBRAE:</strong> Criar um programa para acelerar startups (AgTechs) que desenvolvam soluções para os gargalos de logística e armazenagem da região, conectando-as diretamente às cooperativas.</li>
+                                    </ul>
+                                </div>
+                                <div class="tab-content" data-tab-s="anapolis">
+                                     <h3 class="font-bold text-xl text-teal-300 mb-2">Polo Farmoquímico e Automotivo</h3>
+                                    <p class="text-sm text-slate-300 mb-4">O foco é em pesquisa, desenvolvimento e logística de alta performance.</p>
+                                    <ul class="space-y-3">
+                                        <li><strong class="text-white">SENAI:</strong> Oferecer cursos avançados para a indústria farmacêutica, fortalecendo o polo de Anápolis e a cadeia de saúde das cooperativas (como a Unimed).</li>
+                                        <li><strong class="text-white">IEL:</strong> Conectar os melhores estudantes de engenharia e farmácia das universidades com as indústrias e cooperativas, garantindo a retenção de talentos no estado.</li>
+                                        <li><strong class="text-white">SEBRAE:</strong> Preparar pequenas e médias empresas locais para se tornarem fornecedoras qualificadas para as grandes montadoras e indústrias farmacêuticas.</li>
+                                    </ul>
+                                </div>
+                                <div class="tab-content" data-tab-s="catalao">
+                                    <h3 class="font-bold text-xl text-teal-300 mb-2">Polo Minero-metalúrgico e Montadoras</h3>
+                                    <p class="text-sm text-slate-300 mb-4">A chave é a automação pesada e a qualificação de fornecedores.</p>
+                                    <ul class="space-y-3">
+                                        <li><strong class="text-white">SENAI:</strong> Criar um centro de referência em robótica e manutenção de máquinas pesadas, atendendo tanto às mineradoras quanto às grandes cooperativas agrícolas da região.</li>
+                                        <li><strong class="text-white">SESI:</strong> Desenvolver programas de saúde mental e bem-estar para os trabalhadores que lidam com a pressão de ambientes como minas e linhas de montagem.</li>
+                                        <li><strong class="text-white">SEBRAE:</strong> Ajudar as empresas locais a obterem as certificações necessárias para se tornarem fornecedoras das grandes indústrias, fortalecendo a economia da região.</li>
+                                    </ul>
+                                </div>
+                                <div class="tab-content" data-tab-s="goiania">
+                                    <h3 class="font-bold text-xl text-teal-300 mb-2">Polo de Confecções e Serviços</h3>
+                                    <p class="text-sm text-slate-300 mb-4">A aposta é em inovação, design e economia criativa.</p>
+                                    <ul class="space-y-3">
+                                        <li><strong class="text-white">SENAI:</strong> Levar a Indústria 4.0 para as cooperativas de confecção, com tecnologias como modelagem 3D, corte a laser e sistemas de logística inteligentes.</li>
+                                        <li><strong class="text-white">SESI & SEBRAE:</strong> Criar um selo "Moda Goiana Sustentável", unindo boa gestão (SEBRAE) e boas práticas de trabalho (SESI) para agregar valor à produção local.</li>
+                                        <li><strong class="text-white">IEL:</strong> Conectar jovens designers de moda com as cooperativas de produção para criar marcas fortes, com uma identidade goiana e apelo no mercado.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-20 pt-8 border-t border-white/10 fade-in-section">
+            <p class="text-sm text-slate-300">Elaborado por: Antonio Balduino Neto</p>
+            <p class="text-xs text-slate-400">Especialista em Foresight Estratégico e Design de Futuros</p>
+        </footer>
+        
+    </div>
+
+    <script>
+        // Animação de Fade-in ao rolar
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Gráfico de Projeção de Cenários
+        const cenariosData = {
+            labels: ['2024', '2030', '2035', '2040'],
+            datasets: [
+                {
+                    label: 'Coop Acelerado (+7% a.a.)',
+                    data: [666441, 1000000, 1400000, 1970000],
+                    borderColor: '#2dd4bf',
+                    backgroundColor: 'rgba(45, 212, 191, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    fill: true,
+                },
+                {
+                    label: 'Base Realista (+4,5% a.a.)',
+                    data: [666441, 868000, 1080000, 1350000],
+                    borderColor: '#38bdf8',
+                    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    tension: 0.4,
+                    pointRadius: 4,
+                    fill: true,
+                },
+                {
+                    label: 'Travado (+1% a.a.)',
+                    data: [666441, 707000, 744000, 781000],
+                    borderColor: '#64748b',
+                    backgroundColor: 'rgba(100, 116, 139, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    fill: true,
+                }
+            ]
+        };
+
+        window.onload = function() {
+            Chart.register(ChartDataLabels);
+            const projecaoCtx = document.getElementById('projecaoGoiasChart');
+            if (projecaoCtx) {
+                // Seu código do gráfico de projeção aqui (se ele existir)
+            }
+
+            const cenariosCtx = document.getElementById('projecaoCenariosChart').getContext('2d');
+            new Chart(cenariosCtx, {
+                type: 'line',
+                data: cenariosData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'top',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.9)'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y.toLocaleString('pt-BR')} cooperados`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                           display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { 
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                callback: function(value) {
+                                    if (value >= 1000000) return (value / 1000000) + ' M';
+                                    return (value / 1000) + ' mil';
+                                }
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: 'rgba(255, 255, 255, 0.7)' },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Inicia os sistemas de abas
+            initializeTabSystem('steep-tabs-container');
+            initializeTabSystem('alianca-tabs-container');
+        };
+
+        function toggleInsight(card) {
+            const content = card.querySelector('.insight-content');
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+        
+        // Interatividade Aliança Estratégica
+        const actionConnections = {
+            '1': ['result-1', 'result-2'],
+            '2': ['result-1', 'result-3'],
+            '3': ['result-1', 'result-3'],
+            '4': ['result-2', 'result-3', 'result-4'],
+            '5': ['result-2', 'result-5']
+        };
+
+        const actionsContainer = document.getElementById('actions-container');
+        if (actionsContainer) {
+            const resultItems = document.querySelectorAll('#results-container .result-item');
+            actionsContainer.addEventListener('mouseover', (event) => {
+                const actionItem = event.target.closest('.action-item');
+                if (!actionItem) return;
+
+                const actionId = actionItem.dataset.action;
+                const connectedResults = actionConnections[actionId];
+
+                resultItems.forEach(item => {
+                    if (connectedResults.includes(item.id)) {
+                        item.classList.add('highlight');
+                    } else {
+                        item.classList.remove('highlight');
+                    }
+                });
+            });
+
+            actionsContainer.addEventListener('mouseout', () => {
+                resultItems.forEach(item => {
+                    item.classList.remove('highlight');
+                });
+            });
+        }
+
+        // Funcionalidade das Abas
+        function initializeTabSystem(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const tabButtons = container.querySelectorAll(':scope > div > nav > .tab-button');
+            const tabContents = container.querySelectorAll(':scope > div > .tab-content, :scope > div > div > .tab-content, :scope > div > div > div > .tab-content');
+
+            if(tabButtons.length > 0) tabButtons[0].classList.add('active');
+            if(tabContents.length > 0) tabContents[0].classList.add('active');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    const tabId = Object.keys(button.dataset).find(key => key.startsWith('tab'));
+                    
+                    tabContents.forEach(content => {
+                        const contentTabId = Object.keys(content.dataset).find(key => key.startsWith('tab'));
+                        if (content.dataset[contentTabId] === button.dataset[tabId]) {
+                            content.classList.add('active');
+                        } else {
+                            content.classList.remove('active');
+                        }
+                    });
+                });
+            });
+        }
+    </script>
+</body>
+</html>
